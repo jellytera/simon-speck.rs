@@ -3,4 +3,5 @@
 
 #![no_std]
 
-flatlude::flatlude!();
+pub mod simon;
+pub mod speck;

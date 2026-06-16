@@ -4,13 +4,13 @@
 // Reference: https://nsacyber.github.io/simon-speck/implementations/ImplementationGuide1.1.pdf
 
 macro_rules! rot_l {
-    ($n:expr, $x:tt, $r:tt) => {
+    ($n:expr, $x:expr, $r:expr) => {
         ($x << $r) | ($x >> ($n - $r))
     };
 }
 
 macro_rules! rot_r {
-    ($n:expr, $x:tt, $r:tt) => {
+    ($n:expr, $x:expr, $r:expr) => {
         ($x >> $r) | ($x << ($n - $r))
     };
 }
@@ -42,32 +42,32 @@ macro_rules! derive_crypto {
                 mut k1: $unit,
                 $(mut $k: $unit),*
             ) -> [$unit; $roundsN] {
-                let mut keys = [0 as $unit; $roundsN];
+                let mut rk = [0 as $unit; $roundsN];
                 let mut i = 0 as $unit;
                 while i < $border {
                     $(
-                        keys[i as usize] = k1;
+                        rk[i as usize] = k1;
                         encrypt_round!($n, $k, k1, i);
                         i += 1;
                     )*
                 }
                 if $last {
-                    keys[$roundsN - 1] = k1;
+                    rk[$roundsN - 1] = k1;
                 }
-                keys
+                rk
             }
-            pub fn [<speck_ $scale _encrypt>](keys: [$unit; $roundsN], mut b1: $unit, mut b2: $unit) -> ($unit, $unit) {
+            pub fn [<speck_ $scale _encrypt>](rk: [$unit; $roundsN], mut b1: $unit, mut b2: $unit) -> ($unit, $unit) {
                 let mut i = 0;
                 while i != $roundsN {
-                    encrypt_round!($n, b2, b1, keys[i]);
+                    encrypt_round!($n, b2, b1, rk[i]);
                     i += 1;
                 }
                 (b1, b2)
             }
-            pub fn [<speck_ $scale _decrypt>](keys: [$unit; $roundsN], mut b1: $unit, mut b2: $unit) -> ($unit, $unit) {
+            pub fn [<speck_ $scale _decrypt>](rk: [$unit; $roundsN], mut b1: $unit, mut b2: $unit) -> ($unit, $unit) {
                 let mut i = $roundsN - 1;
                 loop {
-                    decrypt_round!($n, b2, b1, keys[i]);
+                    decrypt_round!($n, b2, b1, rk[i]);
                     if i == 0 {
                         break;
                     }
