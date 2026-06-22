@@ -1,11 +1,11 @@
 [package]
 name = "simon-speck"
-version = "1.1.0"
+version = "2.0.0"
 edition = "2024"
 license = "MIT"
 authors = ["Jelly Terra <jellyterra@proton.me>"]
 repository = "https://github.com/jellyterra/simon-speck.rs"
-description = "Implementation for SIMON and SPECK block ciphers."
+description = "Production-ready implementation for SIMON and SPECK block ciphers."
 categories = ["cryptography", "no-std"]
 
 [dependencies]

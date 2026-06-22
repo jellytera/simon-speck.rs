@@ -1,62 +1,53 @@
 # simon-speck
 
-Implementation in Rust for SIMON and SPECK block ciphers.
+Production-ready implementation in Rust for SIMON and SPECK block ciphers.
 
-- [x] `SIMON`
-  - [x] `64/96`
-  - [x] `64/128`
-  - [x] `128/128`
-  - [x] `128/192`
-  - [x] `128/256`
-- [x] `SPECK`
-  - [x] `64/96`
-  - [x] `64/128`
-  - [x] `128/128`
-  - [x] `128/192`
-  - [x] `128/256`
+All implementation passed the tests with vectors served in the official guide.
+
+| SPECK | SIMON | Block | Key |
+|-------|-------|-------|-----|
+| [x]   | [x]   | 64    | 96  |
+| [x]   | [x]   | 64    | 128 |
+| [x]   | [x]   | 128   | 128 |
+| [x]   | [x]   | 128   | 192 |
+| [x]   | [x]   | 128   | 256 |
 
 ```rust
-fn speck_b64_k96_key_schedule(k1: u32, k2: u32, k3: u32) -> [u32; 26]
-fn speck_b64_k96_encrypt(rk: [u32; 26], b1: u32, b2: u32) -> (u32, u32)
-fn speck_b64_k96_decrypt(rk: [u32; 26], b1: u32, b2: u32) -> (u32, u32)
-
-fn speck_b64_k128_key_schedule(k1: u32, k2: u32, k3: u32, k4: u32) -> [u32; 27]
-fn speck_b64_k128_encrypt(rk: [u32; 27], b1: u32, b2: u32) -> (u32, u32)
-fn speck_b64_k128_decrypt(rk: [u32; 27], b1: u32, b2: u32) -> (u32, u32)
-
-fn speck_b128_k128_key_schedule(k1: u64, k2: u64) -> [u64; 32]
-fn speck_b128_k128_encrypt(rk: [u64; 32], b1: u64, b2: u64) -> (u64, u64)
-fn speck_b128_k128_decrypt(rk: [u64; 32], b1: u64, b2: u64) -> (u64, u64)
-
-fn speck_b128_k192_key_schedule(k1: u64, k2: u64, k3: u64) -> [u64; 33]
-fn speck_b128_k192_encrypt(rk: [u64; 33], b1: u64, b2: u64) -> (u64, u64)
-fn speck_b128_k192_decrypt(rk: [u64; 33], b1: u64, b2: u64) -> (u64, u64)
-
-fn speck_b128_k256_key_schedule(k1: u64, k2: u64, k3: u64, k4: u64) -> [u64; 34]
-fn speck_b128_k256_encrypt(rk: [u64; 34], b1: u64, b2: u64) -> (u64, u64)
-fn speck_b128_k256_decrypt(rk: [u64; 34], b1: u64, b2: u64) -> (u64, u64)
+// Key schedule.
+let rk: SpeckRkB64K128 = speck_b64_k128_key_schedule(k[0], k[1], k[2], k[3]);
+// Encrypt block.
+let ct: u64 = speck_b64_k128_encrypt(&rk, pt);
+// Decrypt block.
+let pt: u64 = speck_b64_k128_decrypt(&rk, ct);
 ```
 
 ```rust
-fn simon_b64_k96_key_schedule(k1: u32, k2: u32, k3: u32) -> [u32; 42]
-fn simon_b64_k96_encrypt(rk: [u32; 42], b1: u32, b2: u32) -> (u32, u32)
-fn simon_b64_k96_decrypt(rk: [u32; 42], b1: u32, b2: u32) -> (u32, u32)
+// Key schedule.
+let rk: SpeckRkB{BLOCK}K{KEY} = speck_b{BLOCK}_k{KEY} _key_schedule({KEYS..});
+// Encrypt block.
+let ct: u{BLOCK} = speck_b{BLOCK}_k{KEY}_encrypt(&rk, pt);
+// Decrypt block.
+let pt: u{BLOCK} = speck_b{BLOCK}_k{KEY}_decrypt(&rk, ct);
+```
 
-fn simon_b64_k128_key_schedule(k1: u32, k2: u32, k3: u32, k4: u32) -> [u32; 44]
-fn simon_b64_k128_encrypt(rk: [u32; 44], b1: u32, b2: u32) -> (u32, u32)
-fn simon_b64_k128_decrypt(rk: [u32; 44], b1: u32, b2: u32) -> (u32, u32)
+## Database serial obfuscation
 
-fn simon_b128_k128_key_schedule(k1: u64, k2: u64) -> [u64; 68]
-fn simon_b128_k128_encrypt(rk: [u64; 68], b1: u64, b2: u64) -> (u64, u64)
-fn simon_b128_k128_decrypt(rk: [u64; 68], b1: u64, b2: u64) -> (u64, u64)
+For cases in API that you want to hide scale of the table rows.
 
-fn simon_b128_k192_key_schedule(k1: u64, k2: u64, k3: u64) -> [u64; 69]
-fn simon_b128_k192_encrypt(rk: [u64; 69], b1: u64, b2: u64) -> (u64, u64)
-fn simon_b128_k192_decrypt(rk: [u64; 69], b1: u64, b2: u64) -> (u64, u64)
+```sql
+create table row_t (
+    _id bigserial primary key,
+    ...
+);
+```
 
-fn simon_b128_k256_key_schedule(k1: u64, k2: u64, k3: u64, k4: u64) -> [u64; 72]
-fn simon_b128_k256_encrypt(rk: [u64; 72], b1: u64, b2: u64) -> (u64, u64)
-fn simon_b128_k256_decrypt(rk: [u64; 72], b1: u64, b2: u64) -> (u64, u64)
+```rust
+// Key schedule.
+let rk: SpeckRkB64K128 = speck_b64_k128_key_schedule(k[0], k[1], k[2], k[3]);
+// Query row.
+let row = query!(...);
+// Obfuscation.
+let id: u64 = speck_b64_k128_encrypt(&rk, row._id);
 ```
 
 # What are SIMON and SPECK?
@@ -94,4 +85,4 @@ Given that all the institutions and enterprises that once promoted it, like Linu
 
 In view of the fact that this cipher having targeted analysis for a long time and has no attacked cases, running fast on low-level device, it is still valuable.
 
-For me, obfuscation for database auto-increase serial ID, is my motivation to implement it.
+**For myself, the motivation to implement it, is: obfuscation for database auto-increase serial ID**
